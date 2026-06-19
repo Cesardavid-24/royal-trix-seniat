@@ -4,7 +4,8 @@
  */
 
 // Usamos la URL local para probar con el simulador que creamos
-const PAC_BASE_URL = 'http://localhost:3010/api/pac';
+require('dotenv').config();
+const PAC_BASE_URL = process.env.PAC_BASE_URL || 'http://localhost:3010/api/pac';
 
 /**
  * Envía los datos del documento al PAC para ser firmado.

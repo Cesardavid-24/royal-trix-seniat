@@ -39,7 +39,8 @@ router.post('/firmar-documento', (req, res) => {
             // 4. Generar la data del código QR
             // La Providencia del SENIAT indica que el QR debe llevar a una URL o contener info clave
             // Aquí simulamos la URL de validación que se incrustará en el QR del PDF
-            const urlQR = `https://simulador-pac.seniat.gob.ve/verificar?id=${idDocumentoPac}&hash=${hashToSign.substring(0,10)}`;
+            const baseUrl = process.env.PAC_SIMULATOR_URL || 'https://simulador-pac.seniat.gob.ve/verificar';
+            const urlQR = `${baseUrl}?id=${idDocumentoPac}&hash=${hashToSign.substring(0,10)}`;
 
             // 5. Responder al sistema con los datos aprobados
             res.status(200).json({

@@ -1,8 +1,11 @@
 const https = require('https');
 
+require('dotenv').config();
+
 async function obtenerTasaBCV() {
     return new Promise((resolve, reject) => {
-        https.get('https://ve.dolarapi.com/v1/dolares/oficial', (res) => {
+        const url = process.env.BCV_API_URL || 'https://ve.dolarapi.com/v1/dolares/oficial';
+        https.get(url, (res) => {
             let data = '';
 
             res.on('data', (chunk) => {

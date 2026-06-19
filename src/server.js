@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const path = require('path');
 
@@ -14,7 +15,7 @@ app.use(express.json()); // Permitir recepción de JSON
 
 // Configuración de la sesión
 app.use(session({
-    secret: 'secreto_super_seguro_123',
+    secret: process.env.SESSION_SECRET || 'secreto_super_seguro_123',
     resave: false,
     saveUninitialized: false,
     cookie: { secure: false } // false para http (localhost), true para https

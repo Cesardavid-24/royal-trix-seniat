@@ -2,8 +2,9 @@ const mysql = require('mysql2/promise');
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
+require('dotenv').config();
 // Creamos el pool de conexiones apuntando a MariaDB
-const pool = mysql.createPool('mysql://root:@localhost:3306/sistema_facturacion');
+const pool = mysql.createPool(process.env.DB_URI || 'mysql://root:@localhost:3306/sistema_facturacion');
 
 let isOnline = true;
 
