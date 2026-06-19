@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Trix - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+</head>
+
+<body>
+
+    <header class="top-bar">
+        <button class="hamburger-menu" id="menu-toggle" onclick="toggleMenu()">&#9776;</button>
+        <span
+            style="font-family: 'Playfair Display', serif; font-size: 24px; font-weight: bold; color: var(--color-blanco); margin-left: 15px; margin-right: 10px;">Royal
+            Trix</span>
+        <img src="logo2.png" alt="Corona Real" class="header-logo">
+        <div id="offline-banner"
+            style="display: none; background-color: #ff4d4d; color: white; padding: 5px 15px; border-radius: 20px; font-weight: bold; margin-left: 20px; font-size: 14px;">
+            <i class="fas fa-wifi"></i> MODO OFFLINE (Guardando localmente)
+        </div>
+    </header>
+
+    <div class="main-workspace">
+        <aside class="sidebar" id="sidebar-menu">
+            <div class="employee-profile">
+                <span id="employee-name">Usuario</span>
+                <span class="user-role" id="employee-role">Facturador</span>
+            </div>
+            <nav class="navigation-links">
+                <button class="nav-item"><i class="fas fa-building"></i> Agencias</button>
+                <button class="nav-item" onclick="abrirGuiaEnvios()"><i class="fas fa-box-open"></i> Guía de
+                    envíos</button>
+                <button class="nav-item" onclick="abrirFacturacion()"><i class="fas fa-file-invoice-dollar"></i>
+                    Facturación</button>
+                <button class="nav-item" onclick="abrirHistorial()"><i class="fas fa-history"></i> Historial de
+                    facturas</button>
+                <button class="nav-item" onclick="abrirHistorialNotas()"><i class="fas fa-file-invoice"></i> Historial
+                    de notas</button>
+                <button class="nav-item" onclick="abrirHistorialGuias()"><i class="fas fa-boxes"></i> Historial de
+                    guías</button>
+                <button class="nav-item" id="btn-nav-libro-ventas" onclick="abrirLibroVentas()"><i
+                        class="fas fa-book"></i> Libro de Ventas</button>
+                <button class="nav-item"><i class="fas fa-gear"></i> Configuración</button>
+                <button class="nav-item" id="btn-nav-usuarios" onclick="abrirUsuarios()"><i
+                        class="fas fa-users-cog"></i> Gestión de Usuarios</button>
+            </nav>
+            <button class="nav-item logout-item" onclick="cerrarSesion()"><i
+                    class="fas fa-arrow-right-from-bracket"></i> Cierre de sesión</button>
+        </aside>
+
+        <main class="content-dashboard">
+            <div class="watermark-container">
+                <img src="logo2.png" alt="Logo de fondo" class="transparent-logo">
+            </div>
+
+            <div id="ventana-guia-envios" class="vista-estatica">
+                <div class="panel-header">
+                    <h2>Guía de Envíos</h2>
+                    <button class="btn-cerrar" onclick="cerrarGuiaEnvios()">✖</button>
+                </div>
+                <div class="panel-body">
+                    <form id="form-guia-envios"
+                        onsubmit="event.preventDefault(); alert('Generando Guía de Envíos...');">
+                        <section class="seccion-form">
+                            <h3>Datos de quien envía</h3>
+                            <div class="grid-form">
+                                <select id="remitente-tipo" class="input-bordeado" required>
+                                    <option value="" disabled selected>Tipo de cliente</option>
+                                    <option value="natural">Persona Natural</option>
+                                    <option value="juridico">Persona Jurídica</option>
+                                </select>
+                                <div class="input-grupo doc-grupo">
+                                    <select id="remitente-doc-tipo" class="input-bordeado select-doc" required>
+                                        <option value="V">V-</option>
+                                        <option value="E">E-</option>
+                                        <option value="J">J-</option>
+                                        <option value="G">G-</option>
+                                    </select>
+                                    <input type="text" id="remitente-doc-numero" class="input-bordeado"
+                                        placeholder="Documento de identidad" required>
+                                </div>
+                                <input type="text" id="remitente-nombre" class="input-bordeado"
+                                    placeholder="Nombre completo o Razón Social" required>
+                                <div class="input-grupo tlf-grupo">
+                                    <input type="text" id="remitente-tlf" class="input-bordeado num-tlf"
+                                        placeholder="Teléfono (Ej. 0414-1234567)" required style="width: 100%;">
+                                </div>
+                                <input type="text" id="remitente-direccion" class="input-bordeado"
+                                    placeholder="Dirección detallada" required style="grid-column: 1 / -1;">
+                            </div>
+                        </section>
+
+                        <section class="seccion-form">
+                            <h3>Datos de quien recibe</h3>
+                            <div class="grid-form">
+                                <div class="input-grupo doc-grupo">
+                                    <select id="destinatario-doc-tipo" class="input-bordeado select-doc" required>
+                                        <option value="V">V-</option>
+                                        <option value="E">E-</option>
+                                        <option value="J">J-</option>
+                                        <option value="G">G-</option>
+                                    </select>
+                                    <input type="text" id="destinatario-doc-numero" class="input-bordeado"
+                                        placeholder="Documento de identidad" required>
+                                </div>
+                                <input type="text" id="destinatario-nombre" class="input-bordeado"
+                                    placeholder="Nombre completo o Razón Social" required>
+                                <div class="input-grupo tlf-grupo">
+                                    <input type="text" id="destinatario-tlf" class="input-bordeado num-tlf"
+                                        placeholder="Teléfono (Ej. 0414-1234567)" required style="width: 100%;">
+                                </div>
+                                <select id="destinatario-modalidad" class="input-bordeado" required
+                                    onchange="toggleDireccionDestino()">
+                                    <option value="" disabled selected>Modalidad de entrega</option>
+                                    <option value="agencia">Entrega en agencia</option>
+                                    <option value="domicilio">Envío al domicilio</option>
+                                </select>
+                                <input type="text" id="destinatario-direccion" class="input-bordeado"
+                                    placeholder="Dirección de destino detallada"
+                                    style="grid-column: 1 / -1; display: none;">
+                            </div>
+                        </section>
+
+                        <section class="seccion-form">
+                            <h3>Datos del paquete</h3>
+                            <div class="grid-form">
+                                <select id="guia-tipo" class="input-bordeado" required>
+                                    <option value="" disabled selected>Tipo de paquete</option>
+                                    <option value="Caja">Caja</option>
+                                    <option value="Sobre">Sobre</option>
+                                </select>
+                                <input type="number" id="guia-cantidad" class="input-bordeado"
+                                    placeholder="Cantidad de cajas" value="1" min="1" required oninput="calcularGuia()">
+                                <input type="number" id="guia-peso" step="0.01" class="input-bordeado"
+                                    placeholder="Peso (kg)" required oninput="calcularGuia()">
+                                <input type="number" id="guia-largo" step="0.01" class="input-bordeado"
+                                    placeholder="Largo (cm)" required oninput="calcularGuia()">
+                                <input type="number" id="guia-ancho" step="0.01" class="input-bordeado"
+                                    placeholder="Ancho (cm)" required oninput="calcularGuia()">
+                                <input type="number" id="guia-alto" step="0.01" class="input-bordeado"
+                                    placeholder="Alto (cm)" required oninput="calcularGuia()">
+                                <input type="number" id="guia-tarifa" step="0.01" class="input-bordeado"
+                                    placeholder="Tarifa por kilo ($)" value="3.50" readonly required
+                                    style="background-color: #f8f9fa;" title="Tarifa fija en USD">
+                                <input type="text" id="guia-descripcion" class="input-bordeado"
+                                    placeholder="Breve descripción del contenido" required style="grid-column: 1 / -1;">
+                                <input type="number" id="guia-valor" step="0.01" class="input-bordeado"
+                                    placeholder="Valor declarado (USD)" required>
+                                <div style="display: flex; align-items: center; gap: 8px; padding-left: 5px;">
+                                    <input type="checkbox" id="check-cobro-destino"
+                                        style="width: 16px; height: 16px; cursor: pointer; accent-color: var(--color-fuerte-1);">
+                                    <label for="check-cobro-destino"
+                                        style="color: var(--color-texto); font-size: 15px; cursor: pointer; user-select: none;">Cobro
+                                        a destino</label>
+                                </div>
+                                <input type="number" id="guia-peso-vol" step="0.01" class="input-bordeado"
+                                    placeholder="Peso Volumétrico" readonly>
+                                <input type="number" id="guia-subtotal" step="0.01" class="input-bordeado"
+                                    placeholder="Subtotal ($)" readonly
+                                    style="font-weight: bold; color: var(--color-fuerte-1); background-color: #f8f9fa;">
+                            </div>
+                        </section>
+
+                        <div class="acciones-form">
+                            <button type="button" class="btn-emitir" onclick="generarGuiaPDF()">Generar Guía</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="ventana-facturacion" class="vista-estatica">
+                <div class="panel-header">
+                    <h2>Módulo de Facturación</h2>
+                    <button class="btn-cerrar" onclick="cerrarFacturacion()">✖</button>
+                </div>
+
+                <div class="panel-body">
+                    <form id="form-facturacion" onsubmit="event.preventDefault(); procesarFactura();">
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; margin-bottom: 25px;">
+                            <section class="seccion-form" style="margin-bottom: 0;">
+                                <h3>Datos del Documento y Emisión (Cabecera)</h3>
+                                <div class="grid-form">
+                                    <select class="input-bordeado" id="tipo-documento" onchange="cambiarTipoDocumento()"
+                                        required
+                                        style="background-color: #f8f9fa; font-weight: bold; border-color: var(--color-fuerte-1);">
+                                        <option value="factura" selected>Factura</option>
+                                        <option value="nota_credito">Nota de Crédito</option>
+                                        <option value="nota_debito">Nota de Débito</option>
+                                    </select>
+                                    <input type="text" class="input-bordeado" value="N° Documento: AUTOGENERADO"
+                                        id="num-documento" readonly>
+                                    <input type="text" class="input-bordeado" value="N° Control: AUTOGENERADO"
+                                        id="num-control" readonly>
+                                    <div style="position: relative;" id="contenedor-afectada">
+                                        <input type="text" class="input-bordeado" id="factura-afectada"
+                                            placeholder="N° Factura Afectada (Ej: 000001)"
+                                            style="display: none; width: 100%;" required disabled
+                                            oninput="buscarFacturasAfectadas()">
+                                        <div id="dropdown-facturas"
+                                            style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid var(--color-fuerte-1); z-index: 100; max-height: 200px; overflow-y: auto; border-radius: 4px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                                        </div>
+                                    </div>
+                                    <input type="text" class="input-bordeado" id="motivo-nota"
+                                        placeholder="Motivo de la emisión (Obligatorio para notas)"
+                                        style="display: none;" required disabled>
+                                    <input type="text" class="input-bordeado" id="fecha-emision" readonly
+                                        placeholder="Fecha y Hora de Emisión">
+                                    <input type="number" class="input-bordeado" id="tasa-bcv"
+                                        placeholder="Cargando Tasa BCV..." step="0.0001" min="0" required
+                                        title="Tasa de cambio oficial del BCV" readonly
+                                        style="background-color: #f8f9fa;">
+                                    <select class="input-bordeado" id="condicion-pago" required>
+                                        <option value="" disabled selected>Condición de Pago</option>
+                                        <option value="contado">Contado</option>
+                                        <option value="credito">Crédito</option>
+                                        <option value="cod">COD - Cobro a Destino</option>
+                                        <option value="anticipado">Pago Anticipado</option>
+                                        <option value="dolares">Dólares</option>
+                                    </select>
+                                    <input type="text" class="input-bordeado" value="COD Actividad Económica: 5310"
+                                        readonly>
+                                </div>
+                            </section>
+
+                            <section class="seccion-form" style="margin-bottom: 0;">
+                                <h3>Datos del Cliente (Receptor)</h3>
+                                <div class="grid-form">
+                                    <div class="input-grupo doc-grupo">
+                                        <select id="factura-cliente-doc-tipo" class="input-bordeado select-doc"
+                                            required>
+                                            <option value="V">V-</option>
+                                            <option value="E">E-</option>
+                                            <option value="J">J-</option>
+                                            <option value="G">G-</option>
+                                            <option value="P">P-</option>
+                                        </select>
+                                        <input type="text" id="factura-cliente-doc-numero" class="input-bordeado"
+                                            placeholder="Cédula / RIF" required>
+                                    </div>
+                                    <input type="text" id="factura-cliente-nombre" class="input-bordeado"
+                                        placeholder="Nombre / Razón Social" required>
+                                    <input type="text" id="factura-cliente-telefono" class="input-bordeado"
+                                        placeholder="Teléfono" required>
+                                    <input type="email" id="factura-cliente-correo" class="input-bordeado"
+                                        placeholder="Correo Electrónico">
+                                    <input type="text" id="factura-cliente-direccion" class="input-bordeado"
+                                        placeholder="Dirección Fiscal (SENIAT)" required style="grid-column: 1 / -1;">
+                                </div>
+                            </section>
+                        </div>
+
+                        <section class="seccion-form">
+                            <h3>Detalle de los Servicios</h3>
+                            <div class="tabla-contenedor">
+                                <table class="tabla-dinamica" id="tabla-servicios">
+                                    <thead>
+                                        <tr>
+                                            <th>Código</th>
+                                            <th>Concepto</th>
+                                            <th>Cant. (kg)</th>
+                                            <th>Precio Unit. (USD)</th>
+                                            <th>Alícuota</th>
+                                            <th>Monto (USD)</th>
+                                            <th>Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-servicios">
+                                        <tr>
+                                            <td><input type="text" class="input-tabla" placeholder="Ej. 10"></td>
+                                            <td>
+                                                <select class="input-tabla concepto-select"
+                                                    onchange="onConceptoChange(this)">
+                                                    <option value="flete">Flete Envío Estándar</option>
+                                                    <option value="franqueo">Franqueo Postal</option>
+                                                    <option value="gastos">Gastos administrativos</option>
+                                                    <option value="otros">Otros Servicios</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="number" class="input-tabla cant-input" value="1" min="1"
+                                                    step="0.01" oninput="calcularTotales()"></td>
+                                            <td><input type="number" class="input-tabla precio-input" placeholder="0.00"
+                                                    step="0.01" oninput="calcularTotales()"></td>
+                                            <td>
+                                                <select class="input-tabla alicuota-select"
+                                                    onchange="calcularTotales()">
+                                                    <option value="E">Exento (E)</option>
+                                                    <option value="G">General 16%</option>
+                                                    <option value="R">Reducida 8%</option>
+                                                    <option value="A">Ampliada 31%</option>
+                                                </select>
+                                            </td>
+                                            <td><input type="text" class="input-tabla monto-input" value="0.00"
+                                                    readonly></td>
+                                            <td style="text-align: center;"><button type="button"
+                                                    class="btn-eliminar-fila" onclick="eliminarFila(this)"><i
+                                                        class="fas fa-trash"></i></button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <button type="button" class="btn-agregar-fila" onclick="agregarFilaServicio()">+ Agregar
+                                    Ítem</button>
+                            </div>
+                        </section>
+
+                        <section class="seccion-form totales-seccion">
+                            <h3>Cuadro de Totales y Tributos</h3>
+                            <div class="grid-form totales-grid">
+                                <div
+                                    style="grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                    <label
+                                        style="color: var(--color-texto); font-weight: bold; font-size: 14px;">Modalidad
+                                        de Pago (Cálculo IGTF):</label>
+                                    <select class="input-bordeado" id="modalidad-pago"
+                                        style="width: auto; max-width: 300px;" onchange="calcularTotales()">
+                                        <option value="bs">Bolívares (Punto/Transferencia/Pago Móvil)</option>
+                                        <option value="divisas">Divisas (Efectivo / Cuenta Custodia)</option>
+                                    </select>
+                                </div>
+
+                                <div class="total-item">
+                                    <label>Subtotal Exento</label>
+                                    <input type="text" class="input-bordeado readonly-total" id="tot-exento"
+                                        value="0.00" readonly>
+                                </div>
+                                <div class="total-item">
+                                    <label>Subtotal Gravable</label>
+                                    <input type="text" class="input-bordeado readonly-total" id="tot-base" value="0.00"
+                                        readonly>
+                                </div>
+                                <div class="total-item">
+                                    <label>IVA (16.0%)</label>
+                                    <input type="text" class="input-bordeado readonly-total" id="tot-iva" value="0.00"
+                                        readonly>
+                                </div>
+                                <div class="total-item">
+                                    <label>Franqueo Postal (E)</label>
+                                    <input type="text" class="input-bordeado readonly-total" id="tot-franqueo"
+                                        value="0.00" readonly>
+                                </div>
+                                <div class="total-item highlight">
+                                    <label>Total Factura sin IGTF</label>
+                                    <input type="text" class="input-bordeado readonly-total highlight-input"
+                                        id="tot-sin-igtf" value="0.00" readonly>
+                                </div>
+                                <div class="total-item">
+                                    <label>IGTF (3.0%)</label>
+                                    <input type="text" class="input-bordeado readonly-total" id="tot-igtf" value="0.00"
+                                        readonly>
+                                </div>
+                                <div class="total-item highlight-total">
+                                    <label>TOTAL</label>
+                                    <input type="text" class="input-bordeado readonly-total final-total-input"
+                                        id="tot-final" value="0.00" readonly>
+                                </div>
+                            </div>
+                        </section>
+
+                        <div class="acciones-form">
+                            <button type="submit" class="btn-emitir">Procesar Factura</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="ventana-historial-guias" class="vista-estatica">
+                <div class="panel-header">
+                    <h2>Registro de Guías</h2>
+                    <button class="btn-cerrar" onclick="cerrarHistorialGuias()">✖</button>
+                </div>
+
+                <div class="panel-body">
+                    <div class="header-columnas">
+                        <span>Tipo</span>
+                        <span>N° Guía</span>
+                        <span>Fecha Emisión</span>
+                        <span>Remitente</span>
+                        <span>Subtotal USD</span>
+                        <span>Estado</span>
+                    </div>
+
+                    <div class="lista-registros" id="lista-guias">
+                    </div>
+                </div>
+            </div>
+
+            <div id="ventana-historial" class="vista-estatica">
+                <div class="panel-header">
+                    <h2>Registro de factura</h2>
+                    <button class="btn-cerrar" onclick="cerrarHistorial()">✖</button>
+                </div>
+
+                <div class="panel-body">
+                    <div class="header-columnas">
+                        <span>Tipo</span>
+                        <span>N° Documento</span>
+                        <span>Fecha Emisión</span>
+                        <span>Cliente / Razón Social</span>
+                        <span>Total Bs.</span>
+                        <span>Estado</span>
+                    </div>
+
+                    <div class="lista-registros">
+                        <button class="btn-registro-factura" onclick="verFacturaGuardada('000001')">
+                            <span class="col-tipo font-bold" style="color: var(--color-fuerte-2);">FACT</span>
+                            <span class="col-num font-bold">#000001</span>
+                            <span class="col-fecha">11/06/2026 10:30 AM</span>
+                            <span class="col-nombre">Empresa Ejemplo C.A.</span>
+                            <span class="col-total font-bold">116.00</span>
+                            <div class="col-estado" onclick="event.stopPropagation()">
+                                <label class="switch-procesada">
+                                    <input type="checkbox" checked onchange="cambiarEstadoFactura(this, '000001')">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </button>
+
+                        <button class="btn-registro-factura" onclick="verFacturaGuardada('000002')">
+                            <span class="col-tipo font-bold" style="color: var(--color-fuerte-2);">FACT</span>
+                            <span class="col-num font-bold">#000002</span>
+                            <span class="col-fecha">11/06/2026 11:15 AM</span>
+                            <span class="col-nombre">Juan Perez</span>
+                            <span class="col-total font-bold">51.50</span>
+                            <div class="col-estado" onclick="event.stopPropagation()">
+                                <label class="switch-procesada">
+                                    <input type="checkbox" checked onchange="cambiarEstadoFactura(this, '000002')">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </button>
+
+                        <button class="btn-registro-factura" onclick="verFacturaGuardada('000003')">
+                            <span class="col-tipo font-bold" style="color: var(--color-dorado);">NOTA CR</span>
+                            <span class="col-num font-bold">#000003</span>
+                            <span class="col-fecha">11/06/2026 02:20 PM</span>
+                            <span class="col-nombre">Empresa Ejemplo C.A.</span>
+                            <span class="col-total font-bold">116.00</span>
+                            <div class="col-estado" onclick="event.stopPropagation()">
+                                <label class="switch-procesada">
+                                    <input type="checkbox" onchange="cambiarEstadoFactura(this, '000003')">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ventana-historial-notas" class="vista-estatica">
+                <div class="panel-header">
+                    <h2>Registro de notas fiscales</h2>
+                    <button class="btn-cerrar" onclick="cerrarHistorialNotas()">✖</button>
+                </div>
+
+                <div class="panel-body">
+                    <div class="header-columnas">
+                        <span>Tipo</span>
+                        <span>N° Documento</span>
+                        <span>Fecha Emisión</span>
+                        <span>Cliente / Razón Social</span>
+                        <span>Total Bs.</span>
+                        <span>Estado</span>
+                    </div>
+
+                    <div class="lista-registros" id="lista-historial-notas">
+                        <!-- El historial de notas se llenará aquí dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="ventana-libro-ventas" class="vista-estatica">
+                <div class="panel-header">
+                    <h2>Libro de Ventas</h2>
+                    <button class="btn-cerrar" onclick="cerrarLibroVentas()">✖</button>
+                </div>
+                <div class="panel-body">
+                    <div class="tabla-contenedor">
+                        <table class="tabla-dinamica" style="min-width: 1400px; font-size: 13px;">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>RIF</th>
+                                    <th>Nombre o Razón Social</th>
+                                    <th>N° Factura</th>
+                                    <th>N° Control</th>
+                                    <th>N° Nota D/C</th>
+                                    <th>Fact. Afectada</th>
+                                    <th>Total Ventas c/IVA</th>
+                                    <th>Exentas / Exoneradas</th>
+                                    <th>Base Imponible (16%)</th>
+                                    <th>Débito Fiscal (16%)</th>
+                                    <th>IGTF Percibido (3%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>11/06/2026</td>
+                                    <td>J-12345678-9</td>
+                                    <td>Empresa Ejemplo C.A.</td>
+                                    <td>000001</td>
+                                    <td>00-000001</td>
+                                    <td>-</td>
+                                    <td>-</td>
+                                    <td>116.00</td>
+                                    <td>0.00</td>
+                                    <td>100.00</td>
+                                    <td>16.00</td>
+                                    <td>0.00</td>
+                                </tr>
+                                <tr>
+                                    <td>11/06/2026</td>
+                                    <td>V-9876543-2</td>
+                                    <td>Juan Perez</td>
+                                    <td>000002</td>
+                                    <td>00-000002</td>
+                                    <td>-</td>
+                                    <td>-</td>
+                                    <td>50.00</td>
+                                    <td>50.00</td>
+                                    <td>0.00</td>
+                                    <td>0.00</td>
+                                    <td>1.50</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ventana-usuarios" class="vista-estatica">
+                <div class="panel-header">
+                    <h2>Gestión de Usuarios</h2>
+                    <button class="btn-cerrar" onclick="cerrarUsuarios()">✖</button>
+                </div>
+                <div class="panel-body">
+                    <form id="form-crear-usuario">
+                        <section class="seccion-form">
+                            <h3>Crear Nuevo Usuario</h3>
+                            <div class="grid-form">
+                                <input type="text" id="nuevo-username" class="input-bordeado"
+                                    placeholder="Usuario (Login)" required>
+                                <input type="password" id="nuevo-password" class="input-bordeado"
+                                    placeholder="Contraseña" required>
+                                <input type="text" id="nuevo-nombre" class="input-bordeado"
+                                    placeholder="Nombre Completo" required>
+                                <select id="nuevo-rol" class="input-bordeado" required>
+                                    <option value="" disabled selected>Seleccione un Rol</option>
+                                    <option value="facturador">Facturador</option>
+                                    <option value="admin">Administrador</option>
+                                </select>
+                            </div>
+                        </section>
+                        <div class="acciones-form">
+                            <button type="submit" class="btn-emitir" style="width: auto;"><i
+                                    class="fas fa-user-plus"></i> Crear Usuario</button>
+                        </div>
+                    </form>
+
+                    <section class="seccion-form" style="margin-top: 10px;">
+                        <h3>Usuarios Existentes</h3>
+                        <div class="tabla-contenedor" style="max-height: 300px; overflow-y: auto;">
+                            <table class="tabla-dinamica">
+                                <thead>
+                                    <tr>
+                                        <th>Usuario</th>
+                                        <th>Nombre Completo</th>
+                                        <th>Rol</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-usuarios">
+                                    <!-- Usuarios cargados por JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+
+</html>

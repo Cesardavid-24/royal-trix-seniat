@@ -1,0 +1,110 @@
+:root {
+    --color-fuerte-1: #E30B5D; 
+    --color-fuerte-2: #DE5D83; 
+    --color-claro-1: #FFD1DC;  
+    --color-claro-2: #F4C2C2;  
+    --color-claro-3: #FFA6C9; 
+    --color-dorado: #ececec; 
+    --color-blanco: #FFFFFF;
+    --color-texto: #333333;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    background-color: var(--color-claro-2);
+    /* Degradado borroso tipo manchas de pintura desde el borde inferior */
+    background-image: linear-gradient(to top, rgba(227, 11, 93, 0.3) 0%, transparent 40%);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 50px;
+    padding: 20px;
+}
+
+.login-card {
+    flex: 1;
+    max-width: 400px;
+    background-color: var(--color-blanco);
+    padding: 40px 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(227, 11, 93, 0.15);
+    text-align: center;
+}
+
+/* Lado Derecho: Panel de Información */
+.company-info-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.info-logo {
+    width: 420px;
+    height: auto;
+    margin-bottom: 15px;
+}
+
+
+.info-description {
+    color: var(--color-fuerte-2);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.login-logo {
+    width: 140px;
+    height: auto;
+    margin-bottom: 30px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid var(--color-claro-3);
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+.input-group input:focus {
+    border-color: var(--color-fuerte-1);
+}
+
+.btn-login {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--color-fuerte-1);
+    color: var(--color-blanco);
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-login:hover {
+    background-color: var(--color-fuerte-2);
+}

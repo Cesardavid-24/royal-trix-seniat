@@ -1,0 +1,619 @@
+:root {
+    --color-fuerte-1: #E30B5D;
+    --color-fuerte-2: #DE5D83;
+    --color-claro-1: #FFD1DC;
+    --color-claro-2: #F4C2C2;
+    --color-claro-3: #FFA6C9;
+    --color-dorado: #D4AF37;
+    --color-blanco: #FFFFFF;
+    --color-texto: #333333;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--color-claro-1);
+}
+
+/* Barra Superior */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--color-fuerte-1);
+    padding: 0 25px;
+    height: 70px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    z-index: 100;
+}
+
+.hamburger-menu {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: var(--color-blanco);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.hamburger-menu:hover {
+    color: var(--color-claro-1);
+}
+
+.header-logo {
+    height: 65px;
+    width: auto;
+    margin-bottom: 10px;
+    margin-left: 10px;
+
+}
+
+/* Espacio de Trabajo */
+.main-workspace {
+    display: flex;
+    flex-grow: 1;
+    height: calc(100vh - 70px);
+}
+
+.sidebar {
+    width: 260px;
+    position: absolute;
+    /* Permite que el menú flote sobre el contenido */
+    height: calc(100vh - 70px);
+    left: -260px;
+    /* Oculto por defecto a la izquierda */
+    z-index: 50;
+    background-color: var(--color-blanco);
+    border-right: 1px solid var(--color-claro-2);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    transition: left 0.3s ease;
+    /* Transición suave al abrir/cerrar */
+}
+
+.sidebar.active {
+    left: 0;
+}
+
+.employee-profile {
+    padding: 0 20px 20px 20px;
+    margin-bottom: 15px;
+    border-bottom: 2px solid var(--color-claro-1);
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--color-fuerte-2);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    /* Permite apilar el nombre y el cargo */
+    gap: 5px;
+}
+
+
+.user-role {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-texto);
+    background-color: var(--color-claro-1);
+    padding: 4px 8px;
+    border-radius: 12px;
+    display: inline-block;
+    align-self: center;
+}
+
+.navigation-links {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.nav-item {
+    background: none;
+    border: none;
+    padding: 14px 20px;
+    text-align: left;
+    font-size: 15px;
+    color: var(--color-texto);
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+    /* Añadido para alinear iconos con texto */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nav-item:hover {
+    background-color: var(--color-fuerte-1);
+    color: var(--color-blanco);
+}
+
+.logout-item {
+    border-top: 1px solid var(--color-claro-2);
+    color: var(--color-fuerte-1);
+    font-weight: bold;
+}
+
+/* Área de Contenido de la Derecha */
+.content-dashboard {
+    flex-grow: 1;
+    position: relative;
+    background-color: var(--color-blanco);
+    /* Fondo sencillo */
+}
+
+/* Contenedor del Logo Transparente */
+.watermark-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.5;
+    /* Transparencia del logo */
+    pointer-events: none;
+}
+
+.transparent-logo {
+    width: 450px;
+    height: auto;
+}
+
+/* ==========================================
+   PANEL FLOTANTE DE FACTURACIÓN
+   ========================================== */
+
+/* Contenedor principal que flota a la derecha */
+.panel-flotante {
+    position: fixed;
+    top: 70px;
+    /* Debajo de la barra superior */
+    right: -100%;
+    /* Oculto fuera de la pantalla por defecto */
+    width: 100%;
+    max-width: 650px;
+    /* Ancho máximo del panel */
+    height: calc(100vh - 70px);
+    background-color: var(--color-claro-2);
+    /* Fondo color claro 2 */
+    box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+    z-index: 200;
+    transition: right 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    /* Animación suave */
+    display: flex;
+    flex-direction: column;
+}
+
+/* Clase que activa la aparición del panel */
+.panel-flotante.activo {
+    right: 0;
+}
+
+/* Cabecera del panel */
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 30px;
+    background-color: var(--color-claro-2);
+    border-bottom: 2px solid var(--color-fuerte-1);
+}
+
+.panel-header h2 {
+    color: var(--color-fuerte-1);
+    font-size: 22px;
+}
+
+.btn-cerrar {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: var(--color-fuerte-1);
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* Cuerpo del panel con scroll */
+.panel-body {
+    padding: 30px;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+.seccion-form {
+    margin-bottom: 25px;
+}
+
+.seccion-form h3 {
+    color: var(--color-texto);
+    margin-bottom: 15px;
+    font-size: 16px;
+    border-bottom: 1px dashed var(--color-fuerte-2);
+    padding-bottom: 5px;
+}
+
+/* Estructura de Inputs */
+.grid-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    align-items: end;
+}
+
+/* Estilo solicitado para las cajas de texto */
+.input-bordeado {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--color-fuerte-1);
+    /* Borde color fuerte 1 */
+    background-color: var(--color-blanco);
+    /* Fondo blanco */
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--color-texto);
+    outline: none;
+}
+
+.input-bordeado:focus {
+    box-shadow: 0 0 5px rgba(227, 11, 93, 0.5);
+}
+
+/* Grupos combinados (Cédula y Teléfono) */
+.input-grupo {
+    display: flex;
+    gap: 5px;
+    align-items: end;
+}
+
+.select-doc {
+    width: 65px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.cod-area {
+    width: 70px;
+}
+
+/* Botones de Activación (Grises por defecto) */
+.flex-seccion {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.controles-paquete {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.input-peso {
+    width: 120px;
+}
+
+.btn-toggle {
+    background-color: #bbbbbb;
+    /* Color gris por defecto */
+    color: var(--color-blanco);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+/* Estado activo de los botones (Color fuerte 1) */
+.btn-toggle.activo {
+    background-color: var(--color-fuerte-1);
+}
+
+/* Botón Final */
+.acciones-form {
+    text-align: right;
+    margin-top: 30px;
+}
+
+.btn-emitir {
+    background-color: var(--color-fuerte-1);
+    color: var(--color-blanco);
+    border: none;
+    padding: 15px 30px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+    transition: background-color 0.3s;
+}
+
+.btn-emitir:hover {
+    background-color: var(--color-fuerte-2);
+}
+
+/* ==========================================
+   PANEL FLOTANTE: REGISTRO DE FACTURA
+   ========================================== */
+
+/* Contenedor centrado verticalmente que flota a la derecha */
+.panel-flotante-derecha-centro {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    right: -100%;
+    /* Oculto por defecto */
+    width: 80%;
+    max-width: 900px;
+    height: 80vh;
+    /* 80% del alto de la pantalla */
+    background-color: var(--color-claro-2);
+    /* Fondo general Color Claro 2 */
+    box-shadow: -5px 5px 20px rgba(0, 0, 0, 0.2);
+    z-index: 250;
+    border-radius: 12px 0 0 12px;
+    transition: right 0.4s ease-in-out;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-flotante-derecha-centro.activo {
+    right: 0;
+}
+
+/* Encabezados de las columnas simulando una tabla */
+.header-columnas {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr 1.2fr 2fr 1fr 1fr;
+    /* Tipo, Doc, Fecha, Cliente, Total, Estado */
+    padding: 10px 20px;
+    font-weight: bold;
+    color: var(--color-texto);
+    border-bottom: 2px solid var(--color-fuerte-1);
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+/* Contenedor de la lista con scroll */
+.lista-registros {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    /* Separación entre cada botón de factura */
+}
+
+/* Diseño de cada fila como un botón clickeable */
+.btn-registro-factura {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr 1.2fr 2fr 1fr 1fr;
+    /* Mismas proporciones que el encabezado */
+    align-items: center;
+    width: 100%;
+    background-color: var(--color-blanco);
+    /* Fondo interior blanco */
+    border: 2px solid var(--color-fuerte-1);
+    /* Borde color fuerte 1 */
+    border-radius: 8px;
+    padding: 16px 20px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 15px;
+    color: var(--color-texto);
+    transition: all 0.2s ease;
+}
+
+/* Efecto hover al pasar el ratón */
+.btn-registro-factura:hover {
+    background-color: var(--color-claro-1);
+    box-shadow: 0 4px 8px rgba(227, 11, 93, 0.2);
+    transform: translateY(-2px);
+}
+
+/* Colores específicos para los estados dentro del botón */
+.col-num {
+    color: var(--color-fuerte-2);
+}
+
+.col-estado {
+    color: var(--color-fuerte-1);
+    font-weight: bold;
+}
+
+/* ==========================================
+    BOTÓN DE ACTIVACIÓN (TOGGLE SWITCH)
+    ========================================== */
+.switch-procesada {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+
+.switch-procesada input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--color-fuerte-2);
+    /* Gris/oscuro cuando está inactivo */
+    transition: .3s;
+    border-radius: 24px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: var(--color-blanco);
+    transition: .3s;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Color al activarse */
+input:checked+.slider {
+    background-color: var(--color-fuerte-1);
+}
+
+/* Movimiento de la bolita al activarse */
+input:checked+.slider:before {
+    transform: translateX(20px);
+}
+
+/* Vista estática para pantallas completas dentro de main */
+.vista-estatica {
+    display: none;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    background-color: var(--color-claro-2);
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+}
+
+.vista-estatica.activo {
+    display: flex;
+}
+
+/* ==========================================
+   MÓDULO DE FACTURACIÓN: TABLA Y TOTALES
+   ========================================== */
+
+/* Tabla Dinámica */
+.tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 15px;
+}
+
+.tabla-dinamica {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.tabla-dinamica th {
+    background-color: var(--color-fuerte-1);
+    color: var(--color-blanco);
+    padding: 10px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.tabla-dinamica td {
+    padding: 8px;
+    border-bottom: 1px solid var(--color-claro-2);
+}
+
+.input-tabla {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--color-claro-2);
+    border-radius: 4px;
+    outline: none;
+    font-size: 14px;
+    background-color: var(--color-blanco);
+}
+
+.input-tabla:focus {
+    border-color: var(--color-fuerte-1);
+}
+
+.btn-eliminar-fila {
+    background: none;
+    border: none;
+    color: var(--color-fuerte-1);
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.btn-eliminar-fila:hover {
+    color: var(--color-fuerte-2);
+}
+
+.btn-agregar-fila {
+    background-color: transparent;
+    color: var(--color-fuerte-1);
+    border: 2px dashed var(--color-fuerte-1);
+    padding: 8px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    margin-top: 10px;
+    transition: all 0.2s;
+    width: 100%;
+}
+
+.btn-agregar-fila:hover {
+    background-color: var(--color-claro-1);
+}
+
+/* Totales */
+.totales-seccion {
+    background-color: var(--color-blanco);
+    padding: 15px;
+    border-radius: 8px;
+    border: 2px solid var(--color-claro-2);
+}
+
+.totales-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.total-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.total-item label {
+    font-size: 13px;
+    color: var(--color-texto);
+    font-weight: bold;
+}
+
+.readonly-total {
+    background-color: #f8f9fa;
+    color: #495057;
+    text-align: right;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.highlight-input {
+    background-color: var(--color-claro-1);
+    color: var(--color-fuerte-1);
+    border-color: var(--color-fuerte-1);
+}
+
+.final-total-input {
+    background-color: var(--color-fuerte-1);
+    color: var(--color-blanco);
+    font-size: 18px;
+    border-color: var(--color-fuerte-1);
+}
