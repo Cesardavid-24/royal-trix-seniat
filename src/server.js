@@ -120,6 +120,22 @@ app.post('/api/logout', (req, res) => {
     });
 });
 
+// Endpoint para buscar cliente por documento
+app.get('/api/clientes/buscar/:doc', async (req, res) => {
+    try {
+        const doc = req.params.doc;
+        const [rows] = await db.query("SELECT * FROM clientes WHERE numero_documento = ?", [doc]);
+        if (rows.length > 0) {
+            res.json(rows[0]);
+        } else {
+            res.status(404).json({ error: "Cliente no encontrado" });
+        }
+    } catch (error) {
+        console.error("Error buscando cliente:", error);
+        res.status(500).json({ error: "Error interno del servidor" });
+    }
+});
+
 // Endpoint para guardar una guía de envío
 app.post('/api/guias', async (req, res) => {
     try {
@@ -349,6 +365,7 @@ app.get('/api/facturas', async (req, res) => {
                 f.fecha_emision, 
                 c.razon_social AS cliente_nombre, 
                 f.total_documento, 
+                f.monto_iva,
                 f.estado 
             FROM facturas f 
             JOIN clientes c ON f.cliente_id = c.id 
@@ -722,6 +739,63 @@ setInterval(async () => {
         }
     }
 }, 15000); // Revisar cada 15 segundos
+
+// Endpoint para anular factura (generar nota de crédito automática)
+app.post('/api/facturas/anular', async (req, res) => {
+    const { numero_factura, motivo } = req.body;
+    if (!numero_factura || !motivo) return res.status(400).json({ error: 'Faltan datos requeridos' });
+    
+    const conn = await db.getConnection();
+    try {
+        await conn.beginTransaction();
+        const [factRows] = await conn.query('SELECT * FROM facturas WHERE numero_factura = ? AND tipo_documento = "factura"', [numero_factura]);
+        if (factRows.length === 0) {
+            await conn.rollback();
+            return res.status(404).json({ error: 'Factura no encontrada' });
+        }
+        const factura = factRows[0];
+        if (factura.estado === 'anulada_total') {
+            await conn.rollback();
+            return res.status(400).json({ error: 'La factura ya se encuentra anulada' });
+        }
+
+        const { obtenerSiguienteCorrelativo, avanzarCorrelativo } = require('./correlativos');
+        const correlativosData = await obtenerSiguienteCorrelativo('nota_credito');
+        const fechaEmision = new Date();
+
+        const [notaRes] = await conn.query(
+            `INSERT INTO notas_fiscales (
+                tipo_nota, nro_documento, nro_control, id_factura_afectada,
+                cliente_id, usuario_id, tasa_bcv_id, fecha_emision, motivo,
+                subtotal_exento, subtotal_base, monto_iva, monto_igtf, monto_franqueo, total_documento, estado
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'procesada')`,
+            ['nota_credito', correlativosData.numero_factura, correlativosData.numero_control, factura.id,
+             factura.cliente_id, factura.usuario_id, factura.tasa_bcv_id, fechaEmision, motivo,
+             factura.subtotal_exento, factura.subtotal_base, factura.monto_iva, factura.monto_igtf, factura.monto_franqueo, factura.total_documento]
+        );
+
+        const [detRows] = await conn.query('SELECT * FROM factura_detalles WHERE factura_id = ?', [factura.id]);
+        for (const det of detRows) {
+            await conn.query(
+                `INSERT INTO nota_detalles (nota_id, servicio_id, concepto, cantidad, precio_unitario, alicuota_aplicada, monto_renglon) 
+                 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                [notaRes.insertId, det.servicio_id, det.concepto, det.cantidad, det.precio_unitario, det.alicuota_aplicada, det.monto_renglon]
+            );
+        }
+
+        await conn.query('UPDATE facturas SET estado = ? WHERE id = ?', ['anulada_total', factura.id]);
+        await avanzarCorrelativo('nota_credito');
+        await conn.commit();
+
+        res.json({ message: 'Factura anulada exitosamente con nota de crédito', nota_numero: correlativosData.numero_factura });
+    } catch (error) {
+        await conn.rollback();
+        console.error('Error anulando factura:', error);
+        res.status(500).json({ error: 'Error interno al anular factura' });
+    } finally {
+        conn.release();
+    }
+});
 
 app.listen(PORT, () => {
     console.log(`Servidor de facturación iniciado en http://localhost:${PORT}`);

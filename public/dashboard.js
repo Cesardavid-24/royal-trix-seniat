@@ -314,19 +314,26 @@ function cargarHistorialFacturas() {
                 const numDoc = String(fact.numero_factura).padStart(6, '0'); // asegurar formato
 
                 const btn = document.createElement('button');
-                btn.className = 'btn-registro-factura';
+                btn.className = 'btn-registro-factura btn-facturas';
                 btn.onclick = () => verFacturaGuardada(numDoc);
+                let anularBtn = '';
+                if (fact.estado !== 'anulada_total' && fact.tipo_documento === 'factura') {
+                    anularBtn = `<button class="btn-anular-fact" onclick="anularFactura('${numDoc}')" title="Anular Factura" style="background:none; border:none; color:#ff4d4d; cursor:pointer; font-size:16px;"><i class="fas fa-ban"></i></button>`;
+                }
+
                 btn.innerHTML = `
                     <span class="col-tipo font-bold" style="color: ${colorTipo};">${tipoLabel}</span>
                     <span class="col-num font-bold">#${numDoc}</span>
                     <span class="col-fecha">${fechaStr}</span>
                     <span class="col-nombre">${fact.cliente_nombre}</span>
                     <span class="col-total font-bold">${parseFloat(fact.total_documento).toFixed(2)}</span>
-                    <div class="col-estado" onclick="event.stopPropagation()">
-                         <label class="switch-procesada">
+                    <span class="col-iva font-bold">${parseFloat(fact.monto_iva || 0).toFixed(2)}</span>
+                    <div class="col-estado" onclick="event.stopPropagation()" style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                         <label class="switch-procesada" title="Estado Procesada">
                              <input type="checkbox" ${isProcesada ? 'checked' : ''} onchange="cambiarEstadoFactura(this, '${numDoc}')">
                              <span class="slider"></span>
                          </label>
+                         ${anularBtn}
                      </div>
                 `;
                 container.appendChild(btn);
@@ -656,6 +663,31 @@ function cerrarLibroVentas() {
 
 function verFacturaGuardada(numeroFactura) {
     alert("Cargando la factura #" + numeroFactura + " para su visualización...");
+}
+
+async function anularFactura(numeroFactura) {
+    const motivo = prompt(`Ingrese el motivo para anular la factura #${numeroFactura} (Se emitirá una Nota de Crédito automáticamente):`);
+    if (!motivo) return;
+
+    try {
+        const response = await fetch('/api/facturas/anular', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ numero_factura: numeroFactura, motivo: motivo })
+        });
+
+        const result = await response.json();
+        
+        if (response.ok) {
+            alert(`Factura ${numeroFactura} anulada. ${result.message} (#${result.nota_numero})`);
+            cargarHistorialFacturas(); // Recargar la lista
+        } else {
+            alert(`Error al anular: ${result.error}`);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error de conexión al intentar anular la factura.');
+    }
 }
 
 function cambiarEstadoFactura(checkbox, numeroFactura) {
@@ -1017,15 +1049,21 @@ function calcularGuia() {
     document.getElementById('guia-peso-vol').value = peso_volumetrico.toFixed(2);
     document.getElementById('guia-subtotal').value = subtotal.toFixed(2);
 }
-
-function toggleDireccionDestino() {
-    const modalidad = document.getElementById('destinatario-modalidad').value;
+window.toggleDireccionDestino = function() {
+    const modalidad = document.getElementById('destinatario-modalidad');
     const campoDireccion = document.getElementById('destinatario-direccion');
-    if (modalidad === 'domicilio') {
+    
+    if (!campoDireccion || !modalidad) return;
+    
+    if (modalidad.value === 'domicilio') {
         campoDireccion.style.display = 'block';
+        campoDireccion.style.gridColumn = '1 / -1';
+        campoDireccion.style.width = '100%';
+        campoDireccion.style.visibility = 'visible';
         campoDireccion.required = true;
     } else {
         campoDireccion.style.display = 'none';
+        campoDireccion.style.gridColumn = '1 / -1';
         campoDireccion.required = false;
         campoDireccion.value = '';
     }
@@ -1092,10 +1130,14 @@ async function generarGuiaPDF() {
         await generarPDFDoc(data, result.numero_guia);
         alert("Guía generada y guardada exitosamente. N° " + result.numero_guia);
         
-        prepararFacturaDesdeGuia(data, result.numero_guia);
-        
         form.reset();
         calcularGuia();
+
+        if (data.peso_fisico > data.peso_volumetrico) {
+            prepararFacturaDesdeGuia(data, result.numero_guia);
+        } else {
+            cerrarGuiaEnvios();
+        }
     } catch (error) {
         console.error(error);
         alert("Hubo un error al procesar la guía.");
@@ -1619,8 +1661,61 @@ function inicializarEventosUsuarios() {
     }
 }
 
+function configurarAutocompletadoCliente(inputIdPrefix) {
+    const docInput = document.getElementById(`${inputIdPrefix}-doc-numero`);
+    if (!docInput) return;
+
+    docInput.addEventListener('input', async () => {
+        let doc = docInput.value.trim();
+        // Remove points and dashes just in case
+        doc = doc.replace(/[^0-9]/g, '');
+        if (doc.length < 4) return; 
+
+        try {
+            const response = await fetch(`/api/clientes/buscar/${doc}`);
+            if (response.ok) {
+                const cliente = await response.json();
+                
+                const tipoSelect = document.getElementById(`${inputIdPrefix}-doc-tipo`);
+                const nombreInput = document.getElementById(`${inputIdPrefix}-nombre`);
+                const tlfInput = document.getElementById(`${inputIdPrefix}-tlf`);
+                const dirInput = document.getElementById(`${inputIdPrefix}-direccion`);
+                const correoInput = document.getElementById(`${inputIdPrefix}-correo`);
+                
+                const tipoClienteSelect = document.getElementById(`${inputIdPrefix}-tipo`);
+                
+                if (tipoSelect && cliente.tipo_documento) tipoSelect.value = cliente.tipo_documento;
+                if (nombreInput && cliente.razon_social) nombreInput.value = cliente.razon_social;
+                if (tlfInput && cliente.telefono) tlfInput.value = cliente.telefono;
+                if (dirInput && cliente.direccion_fiscal) dirInput.value = cliente.direccion_fiscal;
+                if (correoInput && cliente.email) correoInput.value = cliente.email;
+                
+                if (tipoClienteSelect && cliente.tipo_documento) {
+                    if (cliente.tipo_documento === 'V' || cliente.tipo_documento === 'E') {
+                        tipoClienteSelect.value = 'natural';
+                    } else {
+                        tipoClienteSelect.value = 'juridico';
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error al buscar cliente:', error);
+        }
+    });
+}
+
+function inicializarEventosAdicionales() {
+    configurarAutocompletadoCliente('remitente');
+    configurarAutocompletadoCliente('destinatario');
+    configurarAutocompletadoCliente('factura-cliente');
+}
+
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', inicializarEventosUsuarios);
+    document.addEventListener('DOMContentLoaded', () => {
+        inicializarEventosUsuarios();
+        inicializarEventosAdicionales();
+    });
 } else {
     inicializarEventosUsuarios();
+    inicializarEventosAdicionales();
 }

@@ -617,3 +617,5 @@ input:checked+.slider:before {
     font-size: 18px;
     border-color: var(--color-fuerte-1);
 }
+
+.header-columnas.header-facturas, .btn-registro-factura.btn-facturas { grid-template-columns: 0.8fr 1fr 1.2fr 2fr 1fr 1fr 1fr; }

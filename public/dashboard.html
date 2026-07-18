@@ -399,41 +399,50 @@
                 </div>
 
                 <div class="panel-body">
-                    <div class="header-columnas">
+                    <div class="header-columnas header-facturas">
                         <span>Tipo</span>
                         <span>N° Documento</span>
                         <span>Fecha Emisión</span>
                         <span>Cliente / Razón Social</span>
                         <span>Total Bs.</span>
+                        <span>Monto IVA</span>
                         <span>Estado</span>
                     </div>
 
                     <div class="lista-registros">
-                        <button class="btn-registro-factura" onclick="verFacturaGuardada('000001')">
+                        <button class="btn-registro-factura btn-facturas" onclick="verFacturaGuardada('000001')">
                             <span class="col-tipo font-bold" style="color: var(--color-fuerte-2);">FACT</span>
                             <span class="col-num font-bold">#000001</span>
                             <span class="col-fecha">11/06/2026 10:30 AM</span>
                             <span class="col-nombre">Empresa Ejemplo C.A.</span>
                             <span class="col-total font-bold">116.00</span>
-                            <div class="col-estado" onclick="event.stopPropagation()">
+                            <span class="col-iva font-bold">16.00</span>
+                            <div class="col-estado" onclick="event.stopPropagation()" style="display: flex; align-items: center; justify-content: center; gap: 10px;">
                                 <label class="switch-procesada">
                                     <input type="checkbox" checked onchange="cambiarEstadoFactura(this, '000001')">
                                     <span class="slider"></span>
                                 </label>
+                                <button class="btn-anular-fact" onclick="anularFactura('000001')" title="Anular Factura" style="background:none; border:none; color:#ff4d4d; cursor:pointer; font-size:16px;">
+                                    <i class="fas fa-ban"></i>
+                                </button>
                             </div>
                         </button>
 
-                        <button class="btn-registro-factura" onclick="verFacturaGuardada('000002')">
+                        <button class="btn-registro-factura btn-facturas" onclick="verFacturaGuardada('000002')">
                             <span class="col-tipo font-bold" style="color: var(--color-fuerte-2);">FACT</span>
                             <span class="col-num font-bold">#000002</span>
                             <span class="col-fecha">11/06/2026 11:15 AM</span>
                             <span class="col-nombre">Juan Perez</span>
                             <span class="col-total font-bold">51.50</span>
-                            <div class="col-estado" onclick="event.stopPropagation()">
+                            <span class="col-iva font-bold">8.24</span>
+                            <div class="col-estado" onclick="event.stopPropagation()" style="display: flex; align-items: center; justify-content: center; gap: 10px;">
                                 <label class="switch-procesada">
                                     <input type="checkbox" checked onchange="cambiarEstadoFactura(this, '000002')">
                                     <span class="slider"></span>
                                 </label>
+                                <button class="btn-anular-fact" onclick="anularFactura('000002')" title="Anular Factura" style="background:none; border:none; color:#ff4d4d; cursor:pointer; font-size:16px;">
+                                    <i class="fas fa-ban"></i>
+                                </button>
                             </div>
                         </button>
 
@@ -587,7 +596,7 @@
         </main>
     </div>
 
-    <script src="dashboard.js"></script>
+    <script src="dashboard.js?v=7"></script>
 </body>
 
 </html>
